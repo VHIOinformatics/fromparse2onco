@@ -365,7 +365,6 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
     mut_type <- vapply(first_consequence, snpeff_to_mut_type, character(1))
     variant_classification <- vapply(mut_type, get_variant_classification, character(1))
     
-    print(names(variants_df))
     
     # Get CGI and OncoKB annotations. Missing annotation columns are treated as NA.
     cgi_values <- if ("CGI-Oncogenicity.summary" %in% names(variants_df)) {
@@ -379,7 +378,6 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
     } else {
       rep(NA_character_, nrow(variants_df))
     }
-    print(oncokb_values)
     cbp_driver_annotation <- get_cbp_driver_annotation(cgi_values, oncokb_values)
     cbp_driver <- get_cbp_driver(cbp_driver_annotation)
 
