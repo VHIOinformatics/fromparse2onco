@@ -299,21 +299,37 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
 
     # create cbp_driver_annotation from CGI and OncoKB.
     get_cbp_driver_annotation <- function(cgi_value, oncokb_value) {
+      
       cgi_value <- tolower(trimws(as.character(cgi_value)))
       oncokb_value <- tolower(trimws(as.character(oncokb_value)))
-
+      
       cgi_value[cgi_value == ""] <- NA_character_
       oncokb_value[oncokb_value == ""] <- NA_character_
-
       # These CGI and OncoKB labels are considered pathogenic.
-      cgi_pathogenic <- c("pathogenic", "likely pathogenic", "pathogenic / likely pathogenic", "oncogenic", "likely oncogenic")
-      oncokb_pathogenic <- c("pathogenic", "likely pathogenic", "pathogenic / likely pathogenic", "oncogenic", "likely oncogenic")
-
+      cgi_pathogenic <- c(
+        "oncogenic (annotated and predicted by boostdm)",
+        "oncogenic (annotated and predicted by rankdm)",
+        "oncogenic (annotated and predicted by rulesdm)",
+        "oncogenic (annotated)",
+        "oncogenic (predicted by boostdm)",
+        "oncogenic (predicted by rankdm)",
+        "oncogenic (predicted by rulesdm)",
+        "potentially oncogenic (predicted by rulesdm)"
+      )
+      
+      oncokb_pathogenic <- c(
+        "pathogenic",
+        "likely pathogenic",
+        "pathogenic / likely pathogenic",
+        "oncogenic",
+        "likely oncogenic"
+      )
+      
       is_pathogenic <- (!is.na(cgi_value) & cgi_value %in% cgi_pathogenic) |
-                       (!is.na(oncokb_value) & oncokb_value %in% oncokb_pathogenic)
-
+        (!is.na(oncokb_value) & oncokb_value %in% oncokb_pathogenic)
+      
       has_annotation <- !is.na(cgi_value) | !is.na(oncokb_value)
-
+      
       ifelse(
         is_pathogenic,
         "pathogenic / likely pathogenic",
@@ -348,20 +364,22 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
     # Get the first SnpEff consequence and apply the Python equivalences.
     mut_type <- vapply(first_consequence, snpeff_to_mut_type, character(1))
     variant_classification <- vapply(mut_type, get_variant_classification, character(1))
-
+    
+    print(names(variants_df))
+    
     # Get CGI and OncoKB annotations. Missing annotation columns are treated as NA.
-    cgi_values <- if ("CGI-Oncogenicity summary" %in% names(variants_df)) {
-      variants_df[["CGI-Oncogenicity summary"]]
+    cgi_values <- if ("CGI-Oncogenicity.summary" %in% names(variants_df)) {
+      variants_df[["CGI-Oncogenicity.summary"]]
     } else {
       rep(NA_character_, nrow(variants_df))
     }
-
+    
     oncokb_values <- if ("OncoKB" %in% names(variants_df)) {
       variants_df[["OncoKB"]]
     } else {
       rep(NA_character_, nrow(variants_df))
     }
-
+    print(oncokb_values)
     cbp_driver_annotation <- get_cbp_driver_annotation(cgi_values, oncokb_values)
     cbp_driver <- get_cbp_driver(cbp_driver_annotation)
 
