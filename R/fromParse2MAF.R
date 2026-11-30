@@ -254,7 +254,7 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
       if (mut_type %in% c("non", "")) return("")
 
       # Keep any annotation not covered by the equivalences unchanged.
-      return(mut_type)
+      return("non-assigned")
     }
 
     # apply the provided Python HGVSp_Short corrections.
@@ -415,6 +415,8 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
       cbp_driver = cbp_driver,
       cbp_driver_annotation = cbp_driver_annotation,
       variant_annotation = variants_df$Variant_Classification,
+      #annotation = variants_df$disgreggation,
+      #Annotation_Impact = variants_df$IMPACT,
       stringsAsFactors = FALSE
     )
 
