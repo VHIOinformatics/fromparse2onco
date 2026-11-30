@@ -115,7 +115,7 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
   if (cgi) {
     rename_map <- c(rename_map,
                     "CGI-SUMMARY"    = "CGI-Oncogenicity summary",
-                    "CGI-PREDICTION" = "CGI-Oncogenicity prediction")
+                    "CGI-PREDICTION" = "CGI-Oncogenicityprediction")
   }
   if (oncokb) {
     rename_map <- c(rename_map, "OncoKB" = "OncoKB")
@@ -176,7 +176,7 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
   variants_df <- .classify_variants(variants_df)
 
   # Remove helper columns
-  variants_df <- variants_df[, setdiff(names(variants_df), c("ref_len", "alt_len", "dif_len", "consequence"))]
+  variants_df <- variants_df[, setdiff(names(variants_df), c("ref_len", "alt_len", "dif_len"))]
 
   # ---- 8. MAF alternativo para el portal cVHIO (no se usa para el oncoplot) ------
   if (maf_cvhio) {

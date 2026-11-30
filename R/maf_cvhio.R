@@ -134,7 +134,7 @@
 # OncoKB labels considered pathogenic
 .cvhio_oncokb_pathogenic <- c("Likely Oncogenic", "Oncogenic")
 # Original Excel columns used to derive cbp_driver_annotation
-.cvhio_cgi_col    <- "CGI-Oncogenicity summary"
+.cvhio_cgi_col    <- "CGI-Oncogenicity.summary"
 .cvhio_oncokb_col <- "OncoKB"
 
 # cbp_driver_annotation from CGI and OncoKB (sin 'benign'):
@@ -206,7 +206,7 @@
   
   hgvsp_short <- .invalid_hgvsp_short_treatment(maf$AAChange_refGene, variant_classification, maf$BNChange)
   hgvsp_short[!is.na(hgvsp_short) & hgvsp_short == ""] <- NA_character_   # empty cell in the Excel file
-  
+  print(maf)
   data.frame(
     Hugo_Symbol            = maf$Hugo_Symbol,
     Entrez_Gene_Id         = as.numeric(entrez_id),
@@ -224,6 +224,8 @@
     cbp_driver             = .get_cbp_driver(cbp_driver_annotation),
     cbp_driver_annotation  = cbp_driver_annotation,
     Variant_Annotation      = maf$Variant_Classification,
+    #annotation = maf$consequence,
+    #Annotation_Impact         = maf$IMPACT,
     stringsAsFactors = FALSE
   )
 }
