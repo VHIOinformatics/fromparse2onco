@@ -24,7 +24,7 @@
 #' filtered_df <- filterMAF(variants_df, tumor_only=TRUE, VAF_tumor=0.05, alt_tumor_reads=10)
 #'
 #' @export
-filterMAF <- function(to_filter, tumor_only=FALSE, filter_column=c("PASS"), VAF_tumor=0, VAF_control=0, total_tumor_reads=0, alt_tumor_reads=0, cgi=FALSE, oncokb=FALSE, cosmic=FALSE, cgi_list=c("Oncogenic (predicted by BoostDM)", "Oncogenic (predicted by RulesDM)", "Oncogenic (annotated and predicted by BoostDM)", "Potentially Oncogenic (predicted by RulesDM)"), oncokb_list=c("Likely Oncogenic", "Oncogenic"), annott=c("HIGH","MODERATE","MODIFIER"), tumor_samples_out = NULL, control_samples_out = NULL) {
+filterMAF <- function(to_filter, tumor_only=FALSE, filter_column=c("PASS"), VAF_tumor=0, VAF_control=0, total_tumor_reads=0, alt_tumor_reads=0, cgi=FALSE, oncokb=FALSE, cosmic=FALSE, cgi_list=c("Oncogenic (predicted by BoostDM)", "Oncogenic (predicted by RankDM)" ,"Oncogenic (predicted by RulesDM)", "Oncogenic (annotated and predicted by BoostDM)", "Oncogenic (annotated and predicted by RankDM)", "Potentially Oncogenic (predicted by RulesDM)", "Oncogenic (annotated)", "Oncogenic (annotated and predicted by RulesDM)"), oncokb_list=c("Likely Oncogenic", "Oncogenic"), annott=c("HIGH","MODERATE","MODIFIER"), tumor_samples_out = NULL, control_samples_out = NULL) {
   # Initialize the filtered table with base conditions
   filter_conditions <- to_filter %>%
     # Filter by the specified columns and minimum conditions for VAF and tumor alternative reads
@@ -58,7 +58,7 @@ filterMAF <- function(to_filter, tumor_only=FALSE, filter_column=c("PASS"), VAF_
     }
     #NEW FEATURE: Now it is possible to filter by Cosmic presence. 
     #To use it you have to set Cosmic=TRUE and add the prefix of the version of Cosmic
-    #Cosmic="COSMIC992
+    #Cosmic="COSMIC92
     if (cosmic) {
       cat("Applying Cosmic filter: removing rows with empty Cosmic columns\n")
       filter_conditions <- filter_conditions %>%
@@ -84,7 +84,7 @@ filterMAF <- function(to_filter, tumor_only=FALSE, filter_column=c("PASS"), VAF_
     }
     #NEW FEATURE: Now it is possible to filter by Cosmic presence. 
     #To use it you have to set Cosmic=TRUE and add the prefix of the version of Cosmic
-    #Cosmic="COSMIC992
+    #Cosmic="COSMIC92
     if (cosmic) {
       cat("Applying Cosmic filter: removing rows with empty Cosmic columns\n")
       filter_conditions <- filter_conditions %>%

@@ -14,6 +14,9 @@
 #' @param Multihit_color Color for multi-hit genes. Default is "#dab49d".
 #' @param show_row_names Whether to show gene names. Default is TRUE.
 #' @param show_pct Whether to show percentage of samples mutated per gene. Default is TRUE.
+#' @param col_data Optional data frame with sample metadata to be shown as bottom annotation. Must contain one column with sample IDs matching the onco matrix column names, and one or more columns with metadata variables. Default is NULL.
+#' @param sample_col Name of the column in col_data that contains the sample IDs. Default is "Tumor_Sample_Barcode".
+#' @param col_data_colors Optional named list with colors for each metadata variable in col_data. If NULL, colors are assigned automatically. Default is NULL.
 #' @param output Output file name (with png extension). Default is "oncoplot.png".
 #' @param topx Number of rows of the desired matrix. Default is 50. Strongly recommended.
 #' @param absent This parameter filters genes that are mutation-free in the specified samples but may be mutated in others.
@@ -32,13 +35,13 @@
 #'
 #' @export
 
-makeOncoplot <- function(Missense_color="#2a9134", Nonsense_color="#ffca3a", Nonstop_color="#000000", FrameDel_color="blue", FrameIns_color="purple", In_Frame_Ins_color="lightblue", In_Frame_Del_color="plum1", Translation_Start_Site_color="#ff0a54", Splice_site_color="darkorange", Multihit_color="#dab49d", show_row_names = TRUE, show_pct = TRUE, output="oncoplot.png", topx = 50, absent = NULL) {
+makeOncoplot <- function(Missense_color="#2a9134", Nonsense_color="#ffca3a", Nonstop_color="#000000", FrameDel_color="blue", FrameIns_color="purple", In_Frame_Ins_color="lightblue", In_Frame_Del_color="plum1", Translation_Start_Site_color="#ff0a54", Splice_site_color="darkorange", Multihit_color="#dab49d", show_row_names = TRUE, show_pct = TRUE, col_data = NULL, sample_col = "Tumor_Sample_Barcode", col_data_colors = NULL, output="oncoplot.png", topx = 50, absent = NULL) {
 
   # Read the oncoplot matrix
   onco.matrix <- as.matrix(read.table("onco_matrix.txt", header = TRUE, sep = '\t', quote = ""))
   
   # Replace specific strings in matrix
-  onco.matrix <- gsub('Frame_Shift', 'Frameshift', onco.matrix)
+  onco.matrix[] <- gsub('Frame_Shift', 'Frameshift', onco.matrix)
   colnames(onco.matrix) <- gsub("\\.","-", colnames(onco.matrix))
   
   # Define colors for each type of mutation
@@ -61,77 +64,24 @@ makeOncoplot <- function(Missense_color="#2a9134", Nonsense_color="#ffca3a", Non
            `5'UTR` = "mediumpurple1")
 
   # Assign shapes for each type of mutation
-  alter_fun <- list(
-    background = alter_graphic("rect", fill = "#CCCCCC"),
-    Missense_Mutation = alter_graphic("rect",
-                                      width = 1,
-                                      height = 1,
-                                      fill = col["Missense_Mutation"]),
-    Nonsense_Mutation = alter_graphic("rect",
-                                      width = 1,
-                                      height = 1,
-                                      fill = col["Nonsense_Mutation"]),
-    Nonstop_Mutation = alter_graphic("rect",
-                                     width = 1,
-                                     height = 1,
-                                     fill = col["Nonstop_Mutation"]),
-    Multi_Hit = alter_graphic("rect",
-                              width = 1,
-                              height = 1,
-                              fill = col["Multi_Hit"]),
-    Frameshift_Del = alter_graphic("rect",
-                                   width = 1,
-                                   height = 1,
-                                   fill = col["Frameshift_Del"]),
-    Frameshift_Ins = alter_graphic("rect",
-                                   width = 1,
-                                   height = 1,
-                                   fill = col["Frameshift_Ins"]),
-    Translation_Start_Site = alter_graphic("rect",
-                                           width = 1,
-                                           height = 1,
-                                           fill = col["Translation_Start_Site"]),
-    Splice_Site = alter_graphic("rect",
-                                width = 1,
-                                height = 1,
-                                fill = col["Splice_Site"]),
-    In_Frame_Ins = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["In_Frame_Ins"]),
-    In_Frame_Del = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["In_Frame_Del"]),
-    Intron = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["Intron"]),
-    IGR = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["IGR"]),
-    `3'Flank` = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["3'Flank"]),
-    RNA = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["RNA"]),
-    `5'Flank` = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["5'Flank"]),
-    `3'UTR` = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["3'UTR"]),
-    `5'UTR` = alter_graphic("rect",
-                                 width = 1,
-                                 height = 1,
-                                 fill = col["5'UTR"]))
-  
+   alter_fun <- c(list(background = alter_graphic("rect", fill = "#CCCCCC")),
+                 lapply(col, function(color) {
+                   alter_graphic("rect", width = 1, height = 1, fill = color)
+                 }))
+
+  # Generate col_data_colors automatically if not provided
+
+
+  if (!is.null(col_data) && is.null(col_data_colors)) {
+    fixed_colors <- c("#87D2E6", "#CB87E6", "#E69C87")
+    meta_cols <- col_data[, !names(col_data) %in% sample_col, drop = FALSE]
+    col_data_colors <- lapply(meta_cols, function(x) {
+      vals <- sort(unique(na.omit(x)))
+      n <- length(vals)
+      pal <- if (n <= 3) fixed_colors[1:n] else colorRampPalette(RColorBrewer::brewer.pal(8, "Set2"))(n)
+      setNames(pal, vals)
+    })
+  } 
 
   colnames(onco.matrix) <- sub("^X([0-9])", "\\1", colnames(onco.matrix))
 
@@ -178,7 +128,25 @@ makeOncoplot <- function(Missense_color="#2a9134", Nonsense_color="#ffca3a", Non
     topx_mat <- freq_onco_matrix_toplot
   }
 
-  
+  # Build bottom annotation if col_data is provided
+
+
+  if (!is.null(col_data)) {
+    col_data_ordered <- col_data[match(colnames(onco.matrix), col_data[[sample_col]]), ]
+    annot_df <- as.data.frame(col_data_ordered[, !names(col_data_ordered) %in% sample_col, drop = FALSE])
+    rownames(annot_df) <- colnames(onco.matrix)
+    bottom_annot <- HeatmapAnnotation(
+      which = "col",
+      df = annot_df,
+      col = col_data_colors,
+      na_col = "#CCCCCC",
+      annotation_name_side = "left",
+      annotation_name_rot = 0,
+      annotation_name_gp = gpar(fontsize = 8, fontface = "bold"),
+      simple_anno_size = unit(0.2, "cm"))
+    } else {bottom_annot <- NULL}
+
+
   #Execute oncoPrint
   p <- ComplexHeatmap::oncoPrint(mat = topx_mat, col = col, 
                                  alter_fun = alter_fun, alter_fun_is_vectorized = FALSE, 
@@ -190,7 +158,8 @@ makeOncoplot <- function(Missense_color="#2a9134", Nonsense_color="#ffca3a", Non
                                  show_column_names = TRUE,
                                  show_heatmap_legend = TRUE,
                                  column_order = order(apply(topx_mat,2,function(x){length(which(x != ""))} ), decreasing = TRUE),
-                                 row_names_side = "left")
+                                 row_names_side = "left",
+                                 bottom_annotation = bottom_annot)
   png(output, width = 2000, height = 1200, res = 150)
   draw(p)
   dev.off()

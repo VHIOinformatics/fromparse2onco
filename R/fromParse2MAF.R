@@ -297,7 +297,7 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
       return(hgvsp_short)
     }
 
-    # create cbp_driver_annotation from CGI and OncoKB.
+    # Create cbp_driver_annotation from CGI and OncoKB.
     get_cbp_driver_annotation <- function(cgi_value, oncokb_value) {
       
       cgi_value <- tolower(trimws(as.character(cgi_value)))
@@ -305,7 +305,8 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
       
       cgi_value[cgi_value == ""] <- NA_character_
       oncokb_value[oncokb_value == ""] <- NA_character_
-      # These CGI and OncoKB labels are considered pathogenic.
+      
+      # CGI labels considered pathogenic.
       cgi_pathogenic <- c(
         "oncogenic (annotated and predicted by boostdm)",
         "oncogenic (annotated and predicted by rankdm)",
@@ -317,27 +318,51 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
         "potentially oncogenic (predicted by rulesdm)"
       )
       
+      # OncoKB labels considered pathogenic.
       oncokb_pathogenic <- c(
-        "pathogenic",
-        "likely pathogenic",
-        "pathogenic / likely pathogenic",
         "oncogenic",
         "likely oncogenic"
       )
       
+      # CGI labels explicitly considered non-oncogenic or unclassified.
+      cgi_unknown <- c(
+        "non-oncogenic (annotated)",
+        "non-oncogenic (non-cancer gene)",
+        "non-oncogenic (annotated and predicted by boostdm)",
+        "non-oncogenic (non-protein affecting)",
+        "non-oncogenic (potential germline)",
+        "unclassified"
+      )
+      
+      # OncoKB labels considered inconclusive, neutral or unknown.
+      oncokb_unknown <- c(
+        "could not be computed",
+        "inconclusive",
+        "likely neutral",
+        "unknown"
+      )
+      
       is_pathogenic <- (!is.na(cgi_value) & cgi_value %in% cgi_pathogenic) |
         (!is.na(oncokb_value) & oncokb_value %in% oncokb_pathogenic)
+      
+      is_unknown <- (!is.na(cgi_value) & cgi_value %in% cgi_unknown) |
+        (!is.na(oncokb_value) & oncokb_value %in% oncokb_unknown)
       
       has_annotation <- !is.na(cgi_value) | !is.na(oncokb_value)
       
       ifelse(
         is_pathogenic,
         "pathogenic / likely pathogenic",
-        ifelse(has_annotation, "vus", NA_character_)
+        ifelse(
+          is_unknown | !has_annotation,
+          NA_character_,
+          "vus"
+        )
       )
     }
-
-    # apply the provided Python cbp_driver function.
+    
+    
+    # Apply the provided Python cbp_driver function.
     get_cbp_driver <- function(cbp_driver_annotation) {
       ifelse(
         cbp_driver_annotation %in% c("pathogenic / likely pathogenic", "vus"),
@@ -345,7 +370,7 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
         "Unknown"
       )
     }
-
+    
     # Read the Hugo_Symbol to Entrez_Gene_Id mapping from the JSON file.
     if (is.null(entrez_json)) {
       entrez_json <- file.path(dirname(path_to_parse[1]), "clau_hugo_entrez.json")
@@ -367,12 +392,12 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
     
     
     # Get CGI and OncoKB annotations. Missing annotation columns are treated as NA.
-    cgi_values <- if ("CGI-Oncogenicity.summary" %in% names(variants_df)) {
-      variants_df[["CGI-Oncogenicity.summary"]]
+    cgi_values <- if ("CGI-SUMMARY" %in% names(variants_df)) {
+      variants_df[["CGI-SUMMARY"]]
     } else {
       rep(NA_character_, nrow(variants_df))
     }
-    
+    print(cgi_values)
     oncokb_values <- if ("OncoKB" %in% names(variants_df)) {
       variants_df[["OncoKB"]]
     } else {
