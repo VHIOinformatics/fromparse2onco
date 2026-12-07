@@ -84,26 +84,28 @@ makeOncoplot <- function(Missense_color="#2a9134", Nonsense_color="#ffca3a", Non
   } 
 
   colnames(onco.matrix) <- sub("^X([0-9])", "\\1", colnames(onco.matrix))
-
+  
   #NEW: Fix repeated names in columns
-  fix_repeat <- function(samplename) {
-    parts <- strsplit(samplename, "_")[[1]]
-    n <- length(parts)
+  #fix_repeat <- function(samplename) {
+  #  parts <- strsplit(samplename, "_")[[1]]
+  #  n <- length(parts)
+  #  
+  #  if (n %% 2 != 0) return(samplename)
     
-    if (n %% 2 != 0) return(samplename)
+  #  half <- n / 2
     
-    half <- n / 2
+  #  firsthalf <- parts[1:half]
+  #  secondhalf <- parts[(half + 1):n]
     
-    firsthalf <- parts[1:half]
-    secondhalf <- parts[(half + 1):n]
-    
-    if (identical(firsthalf, secondhalf)) {
-      return(paste(secondhalf, collapse = "_"))
-    } else {
-      return(samplename)
-    }
-  }
-  colnames(onco.matrix) <- unname(sapply(colnames(onco.matrix), fix_repeat))
+  #  if (identical(firsthalf, secondhalf)) {
+  #    return(paste(secondhalf, collapse = "_"))
+  #  } else {
+  #    return(samplename)
+  #  }
+  #}
+  
+  #colnames(onco.matrix) <- unname(sapply(colnames(onco.matrix), fix_repeat))
+  
   #NEW:Compare variants that are mutated against samples that do not possess these mutations, you need do do a list
   #This is the new parameter absent
   if (!is.null(absent) && length(absent) > 0) {

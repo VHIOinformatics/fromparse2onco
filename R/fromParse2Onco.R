@@ -53,25 +53,148 @@
 #' 
 #' @export
 
-fromParse2Onco <- function(path_to_parse,tumor_only = FALSE,
-                           filter_column=c("PASS"), VAF_tumor=0, VAF_control=0, total_tumor_reads=0, alt_tumor_reads=0, cgi=FALSE, oncokb=FALSE, cosmic = FALSE,cosmicpref="COSMIC99", cgi_list=c("oncogenic (predicted)", "oncogenic (predicted and annotated)", "oncogenic (annotated)"), oncokb_list=c("Likely Oncogenic", "Oncogenic"), annott=c("HIGH","MODERATE","MODIFIER"), tumor_samples_out = NULL, control_samples_out = NULL,
-                           remove=TRUE, flags=FALSE, minimalMutations = 2, topgenes = 20000, nonSyn=c("Frame_Shift_Del", "Frame_Shift_Ins", "Splice_Site", "Translation_Start_Site","Nonsense_Mutation", "Nonstop_Mutation", "In_Frame_Del","In_Frame_Ins", "Missense_Mutation"),
-                           Missense_color="#2a9134", Nonsense_color="#ffca3a", Nonstop_color="#000000", FrameDel_color="blue", FrameIns_color="purple", In_Frame_Ins_color="lightblue", In_Frame_Del_color="plum1", Translation_Start_Site_color="#ff0a54", Splice_site_color="darkorange", Multihit_color="#dab49d", show_row_names=TRUE, show_pct=TRUE, output="oncoplot.png", absent = NULL, topx = 50)
-                           {
+fromParse2Onco <- function(
+    path_to_parse,
+    tumor_only = FALSE,
+    
+    # MAF conversion parameters
+    oncokb = FALSE,
+    cgi = FALSE,
+    cosmic = FALSE,
+    cosmicpref = "COSMIC99",
+    maf_cvhio = FALSE,
+    entrez_json = NULL,
+    ncbi_build = "GRCh38",
+    maf_cvhio_file = NULL,
+    
+    # MAF filtering parameters
+    filter_column = c("PASS"),
+    VAF_tumor = 0,
+    VAF_control = 0,
+    total_tumor_reads = 0,
+    alt_tumor_reads = 0,
+    cgi_list = c(
+      "Oncogenic (predicted by BoostDM)",
+      "Oncogenic (predicted by RankDM)",
+      "Oncogenic (predicted by RulesDM)",
+      "Oncogenic (annotated and predicted by BoostDM)",
+      "Oncogenic (annotated and predicted by RankDM)",
+      "Potentially Oncogenic (predicted by RulesDM)",
+      "Oncogenic (annotated)",
+      "Oncogenic (annotated and predicted by RulesDM)"
+    ),
+    oncokb_list = c("Likely Oncogenic", "Oncogenic"),
+    annott = c("HIGH", "MODERATE", "MODIFIER"),
+    tumor_samples_out = NULL,
+    control_samples_out = NULL,
+    
+    # Oncoplot preparation parameters
+    remove = TRUE,
+    flags = FALSE,
+    minimalMutations = 2,
+    topgenes = 50,
+    nonSyn = c(
+      "Frame_Shift_Del",
+      "Frame_Shift_Ins",
+      "Splice_Site",
+      "Translation_Start_Site",
+      "Nonsense_Mutation",
+      "Nonstop_Mutation",
+      "In_Frame_Del",
+      "In_Frame_Ins",
+      "Missense_Mutation"
+    ),
+    save_matrix = TRUE,
+    save_tmb = TRUE,
+    
+    # Oncoplot visualization parameters
+    Missense_color = "#2a9134",
+    Nonsense_color = "#ffca3a",
+    Nonstop_color = "#000000",
+    FrameDel_color = "blue",
+    FrameIns_color = "purple",
+    In_Frame_Ins_color = "lightblue",
+    In_Frame_Del_color = "plum1",
+    Translation_Start_Site_color = "#ff0a54",
+    Splice_site_color = "darkorange",
+    Multihit_color = "#dab49d",
+    show_row_names = TRUE,
+    show_pct = TRUE,
+    col_data = NULL,
+    sample_col = "Tumor_Sample_Barcode",
+    col_data_colors = NULL,
+    output = "oncoplot.png",
+    topx = 50,
+    absent = NULL
+) {
   
-  # Read parse_variants output and convert to MAF
-  variants_df <- fromParse2MAF(path_to_parse = path_to_parse, tumor_only, oncokb, cgi, cosmic, cosmicpref)
+  # Convert parse_variants output to MAF
+  variants_df <- fromParse2MAF(
+    path_to_parse = path_to_parse,
+    tumor_only = tumor_only,
+    oncokb = oncokb,
+    cgi = cgi,
+    cosmic = cosmic,
+    cosmicpref = cosmicpref,
+    maf_cvhio = maf_cvhio,
+    entrez_json = entrez_json,
+    ncbi_build = ncbi_build,
+    maf_cvhio_file = maf_cvhio_file
+  )
   
   # Filter MAF data frame
-  filtered_df <- filterMAF(variants_df, tumor_only, filter_column, VAF_tumor, VAF_control, total_tumor_reads, alt_tumor_reads, cgi, oncokb, cosmic,cgi_list, oncokb_list, annott, tumor_samples_out, control_samples_out)
+  filtered_df <- filterMAF(
+    to_filter = variants_df,
+    tumor_only = tumor_only,
+    filter_column = filter_column,
+    VAF_tumor = VAF_tumor,
+    VAF_control = VAF_control,
+    total_tumor_reads = total_tumor_reads,
+    alt_tumor_reads = alt_tumor_reads,
+    cgi = cgi,
+    oncokb = oncokb,
+    cosmic = cosmic,
+    cgi_list = cgi_list,
+    oncokb_list = oncokb_list,
+    annott = annott,
+    tumor_samples_out = tumor_samples_out,
+    control_samples_out = control_samples_out
+  )
   
-  # Create oncomatrix from MAF data frame
-  prepareForOncoplot(filtered_df, remove, flags, minimalMutations, topgenes, nonSyn)
+  # Prepare oncoplot data
+  prepareForOncoplot(
+    maf_df = filtered_df,
+    remove = remove,
+    flags = flags,
+    minimalMutations = minimalMutations,
+    topgenes = topgenes,
+    nonSyn = nonSyn,
+    save_matrix = save_matrix,
+    save_tmb = save_tmb
+  )
   
-  # Make oncoplot
-  oncoplot <- makeOncoplot(Missense_color, Nonsense_color, Nonstop_color, FrameDel_color, FrameIns_color, In_Frame_Ins_color, In_Frame_Del_color, Translation_Start_Site_color, Splice_site_color, Multihit_color, show_row_names, show_pct, output, topx, absent)
+  # Generate oncoplot
+  oncoplot <- makeOncoplot(
+    Missense_color = Missense_color,
+    Nonsense_color = Nonsense_color,
+    Nonstop_color = Nonstop_color,
+    FrameDel_color = FrameDel_color,
+    FrameIns_color = FrameIns_color,
+    In_Frame_Ins_color = In_Frame_Ins_color,
+    In_Frame_Del_color = In_Frame_Del_color,
+    Translation_Start_Site_color = Translation_Start_Site_color,
+    Splice_site_color = Splice_site_color,
+    Multihit_color = Multihit_color,
+    show_row_names = show_row_names,
+    show_pct = show_pct,
+    col_data = col_data,
+    sample_col = sample_col,
+    col_data_colors = col_data_colors,
+    output = output,
+    topx = topx,
+    absent = absent
+  )
   
   return(oncoplot)
 }
-
 
