@@ -221,32 +221,28 @@ fromParse2MAF <- function(path_to_parse, tumor_only = FALSE, oncokb = FALSE, cgi
       if (is.na(mut_type)) return(NA_character_)
 
       if (mut_type %in% c(
-        "frameshift deletion", "frameshift deletion?", "frameshift insertion",
-        "frameshift block substitution", "frameshift delins", "frameshift substitution",
-        "frameshift insertion / stoploss", "frameshift bloc substitution",
-        "frameshift delation", "frameshift mutation", "frameshift mutaiion"
+        'nonframeshift deletion', 'nonframeshift substitution', 'nonframeshift insertion',
+        'nonframeshift block substitution', 'nonframeshift delins', 'nonframeshift mutation'
       )) {
         return("inframe")
       }
 
       if (mut_type %in% c(
-        "nonsynonymous SNV", "nonsynonymous substitution",
-        "nonsynonymous insertion", "nonsynonymous mutation",
-        "synonymous SNV"
+        'nonsynonymous SNV', 'nonsynonymous substitution', 'nonsynonymous mutation'
       )) {
         return("missense")
       }
 
       if (mut_type %in% c(
-        "stopgain", "stoploss", "upstream", "nonframeshift deletion",
-        "nonframeshift substitution", "nonframeshift insertion",
-        "nonframeshift block substitution", "nonframeshift delins",
-        "nonframeshift mutation"
+        'frameshift deletion', 'frameshift deletion?', 'frameshift insertion', 'frameshift block substitution',
+        'frameshift delins', 'frameshift substitution', 'frameshift insertion / stoploss',
+        'frameshift bloc substitution', 'frameshift delation', 'frameshift mutation', 'frameshift mutaiion',
+        'stopgain', 'stoploss'
       )) {
         return("truncating")
       }
 
-      if (mut_type %in% c("splicing", "splice", "promoter")) {
+      if (mut_type %in% c('splicing', 'splice')) {
         return("splice")
       }
 
