@@ -22,6 +22,8 @@ install_github("VHIOinformatics/fromparse2onco")
 
 * **fromParse2Onco.R** The function `fromParse2Onco`reads one or more Excel files produced by parseVCF program and makes and oncoplot. It does so by sequentially executing the previous four functions.
 
+* **run_fromparse2onco.R** Script to run all functions listed above. Usage: Rscript run_fromparse2onco.R <excel/list of excels>
+
 For more information on the parameters and usage of the functions, please check the documentation in R.
 
 
